@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>虚拟号码后4位生成器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+            margin-top: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+        
+        .description {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .input-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .input-group {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        input, select, button {
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            width: 100%;
+        }
+        
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-weight: 600;
+        }
+        
+        button:hover {
+            background: #2980b9;
+        }
+        
+        .export-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .export-buttons button {
+            flex: 1;
+        }
+        
+        .qq-format {
+            background: #e74c3c;
+        }
+        
+        .qq-format:hover {
+            background: #c0392b;
+        }
+        
+        .netease-format {
+            background: #27ae60;
+        }
+        
+        .netease-format:hover {
+            background: #219653;
+        }
+        
+        .results-section {
+            margin-top: 30px;
+        }
+        
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .results-count {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .results-table th, .results-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .results-table th {
+            background-color: #3498db;
+            color: white;
+            font-weight: 600;
+        }
+        
+        .results-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        .results-table tr:hover {
+            background-color: #e3f2fd;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+            gap: 10px;
+        }
+        
+        .pagination button {
+            width: auto;
+            padding: 8px 15px;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background: #27ae60;
+            color: white;
+            border-radius: 5px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transform: translateX(100%);
+            transition: transform 0.3s;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        @media (max-width: 768px) {
+            .input-section {
+                flex-direction: column;
+            }
+            
+            .export-buttons {
+                flex-direction: column;
+            }
+            
+            .results-table {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>虚拟号码后4位生成器</h1>
+            <p class="description">输入前7位号码，自动生成0000-9999的后4位组合，并导出为QQ同步大师或网易邮箱大师通讯录格式</p>
+        </header>
+        
+        <div class="input-section">
+            <div class="input-group">
+                <label for="prefix">前7位号码</label>
+                <input type="text" id="prefix" placeholder="请输入前7位号码" maxlength="7">
+            </div>
+            
+            <div class="input-group">
+                <label for="count">生成数量 (最多1000个)</label>
+                <input type="number" id="count" value="100" min="1" max="1000">
+            </div>
+            
+            <div class="input-group">
+                <label for="name-type">姓名生成方式</label>
+                <select id="name-type">
+                    <option value="random">随机中文姓名</option>
+                    <option value="zhangli">张三李四序列</option>
+                    <option value="custom">自定义前缀</option>
+                </select>
+            </div>
+            
+            <div class="input-group" id="custom-name-group" style="display: none;">
+                <label for="custom-name">自定义姓名前缀</label>
+                <input type="text" id="custom-name" placeholder="例如: 用户">
+            </div>
+        </div>
+        
+        <button id="generate-btn">生成号码</button>
+        
+        <div class="export-buttons">
+            <button class="qq-format" id="export-qq">导出为QQ同步大师格式</button>
+            <button class="netease-format" id="export-netease">导出为网易邮箱大师格式</button>
+        </div>
+        
+        <div class="results-section">
+            <div class="results-header">
+                <h2>生成的号码列表</h2>
+                <div class="results-count">共 <span id="total-count">0</span> 个号码</div>
+            </div>
+            
+            <div style="overflow-x: auto;">
+                <table class="results-table">
+                    <thead>
+                        <tr>
+                            <th>序号</th>
+                            <th>姓名</th>
+                            <th>电话号码</th>
+                        </tr>
+                    </thead>
+                    <tbody id="results-body">
+                        <!-- 结果将在这里动态生成 -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="pagination">
+                <button id="prev-page">上一页</button>
+                <span style="padding: 8px 15px;" id="page-info">第 1 页</span>
+                <button id="next-page">下一页</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification">导出成功！</div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const prefixInput = document.getElementById('prefix');
+            const countInput = document.getElementById('count');
+            const nameTypeSelect = document.getElementById('name-type');
+            const customNameGroup = document.getElementById('custom-name-group');
+            const customNameInput = document.getElementById('custom-name');
+            const generateBtn = document.getElementById('generate-btn');
+            const exportQqBtn = document.getElementById('export-qq');
+            const exportNeteaseBtn = document.getElementById('export-netease');
+            const resultsBody = document.getElementById('results-body');
+            const totalCountSpan = document.getElementById('total-count');
+            const prevPageBtn = document.getElementById('prev-page');
+            const nextPageBtn = document.getElementById('next-page');
+            const pageInfoSpan = document.getElementById('page-info');
+            const notification = document.getElementById('notification');
+            
+            let generatedData = [];
+            let currentPage = 1;
+            const itemsPerPage = 20;
+            
+            // 中文姓氏和名字库
+            const familyNames = ['李', '王', '张', '刘', '陈', '杨', '赵', '黄', '周', '吴', '徐', '孙', '胡', '朱', '高', '林', '何', '郭', '马', '罗'];
+            const givenNames = ['伟', '芳', '娜', '秀英', '敏', '静', '磊', '洋', '艳', '勇', '军', '杰', '娟', '强', '霞', '鹏', '宇', '超', '婷', '明', '平', '雪', '鑫', '亮', '建', '波', '健', '琳', '凯', '飞', '丹', '刚', '华', '伟', '红', '佳', '秀兰', '丽', '莹', '海', '梅', '旭', '阳', '文', '晶', '勇', '敏', '君', '倩'];
+            
+            // 显示/隐藏自定义姓名输入框
+            nameTypeSelect.addEventListener('change', function() {
+                customNameGroup.style.display = this.value === 'custom' ? 'block' : 'none';
+            });
+            
+            // 生成随机中文姓名
+            function generateChineseName() {
+                const familyName = familyNames[Math.floor(Math.random() * familyNames.length)];
+                const givenName = givenNames[Math.floor(Math.random() * givenNames.length)];
+                return familyName + givenName;
+            }
+            
+            // 生成张三李四序列姓名
+            function generateZhangLiName(index) {
+                return index % 2 === 0 ? `张三${Math.floor(index/2)+1}` : `李四${Math.floor(index/2)+1}`;
+            }
+            
+            // 生成自定义姓名
+            function generateCustomName(index, prefix) {
+                return `${prefix}${index+1}`;
+            }
+            
+            // 生成号码数据
+            function generateNumbers() {
+                const prefix = prefixInput.value.trim();
+                const count = parseInt(countInput.value);
+                const nameType = nameTypeSelect.value;
+                const customName = customNameInput.value.trim();
+                
+                if (prefix.length !== 7 || isNaN(parseInt(prefix))) {
+                    alert('请输入有效的7位数字作为前缀');
+                    return;
+                }
+                
+                if (isNaN(count) || count < 1 || count > 1000) {
+                    alert('请输入1-1000之间的有效数字');
+                    return;
+                }
+                
+                generatedData = [];
+                
+                for (let i = 0; i < count; i++) {
+                    let name;
+                    
+                    switch (nameType) {
+                        case 'random':
+                            name = generateChineseName();
+                            break;
+                        case 'zhangli':
+                            name = generateZhangLiName(i);
+                            break;
+                        case 'custom':
+                            name = customName ? generateCustomName(i, customName) : `用户${i+1}`;
+                            break;
+                        default:
+                            name = generateChineseName();
+                    }
+                    
+                    // 生成后4位，从0000到9999
+                    const suffix = String(i).padStart(4, '0');
+                    const phoneNumber = prefix + suffix;
+                    
+                    generatedData.push({ name, phoneNumber });
+                }
+                
+                totalCountSpan.textContent = generatedData.length;
+                currentPage = 1;
+                renderTable();
+            }
+            
+            // 渲染表格
+            function renderTable() {
+                resultsBody.innerHTML = '';
+                
+                const startIndex = (currentPage - 1) * itemsPerPage;
+                const endIndex = Math.min(startIndex + itemsPerPage, generatedData.length);
+                
+                for (let i = startIndex; i < endIndex; i++) {
+                    const item = generatedData[i];
+                    const row = document.createElement('tr');
+                    
+                    row.innerHTML = `
+                        <td>${i + 1}</td>
+                        <td>${item。name}</td>
+                        <td>${item。phoneNumber}</td>
+                    `;
+                    
+                    resultsBody.appendChild(row);
+                }
+                
+                pageInfoSpan.textContent = `第 ${currentPage} 页 / 共 ${Math.ceil(generatedData.length / itemsPerPage)} 页`;
+                
+                prevPageBtn.disabled = currentPage === 1;
+                nextPageBtn.disabled = currentPage === Math.ceil(generatedData.length / itemsPerPage);
+            }
+            
+            // 导出为QQ同步大师格式
+            function exportToQQFormat() {
+                if (generatedData.length === 0) {
+                    alert('请先生成号码数据');
+                    return;
+                }
+                
+                let csvContent = "姓名,手机号码\n";
+                
+                generatedData.forEach(item => {
+                    csvContent += `${item.name},${item.phoneNumber}\n`;
+                });
+                
+                downloadFile(csvContent, 'qq_contacts.csv', 'text/csv');
+                showNotification('QQ同步大师格式导出成功！');
+            }
+            
+            // 导出为网易邮箱大师格式
+            function exportToNeteaseFormat() {
+                if (generatedData.length === 0) {
+                    alert('请先生成号码数据');
+                    return;
+                }
+                
+                let vcfContent = "";
+                
+                generatedData.forEach(item => {
+                    vcfContent += `BEGIN:VCARD
+VERSION:3.0
+FN:${item。name}
+TEL;TYPE=CELL:${item。phoneNumber}
+END:VCARD\n`;
+                });
+                
+                downloadFile(vcfContent, 'netease_contacts.vcf', 'text/vcard');
+                showNotification('网易邮箱大师格式导出成功！');
+            }
+            
+            // 下载文件
+            function downloadFile(content, fileName, contentType) {
+                const blob = new Blob([content], { type: contentType });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                
+                a.href = url;
+                a.download = fileName;
+                a.click();
+                
+                URL.revokeObjectURL(url);
+            }
+            
+            // 显示通知
+            function showNotification(message) {
+                notification.textContent = message;
+                notification.classList.add('show');
+                
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 3000);
+            }
+            
+            // 事件监听
+            generateBtn.addEventListener('click', generateNumbers);
+            exportQqBtn.addEventListener('click', exportToQQFormat);
+            exportNeteaseBtn.addEventListener('click', exportToNeteaseFormat);
+            
+            prevPageBtn.addEventListener('click', () => {
+                if (currentPage > 1) {
+                    currentPage--;
+                    renderTable();
+                }
+            });
+            
+            nextPageBtn.addEventListener('click', () => {
+                if (currentPage < Math.ceil(generatedData.length / itemsPerPage)) {
+                    currentPage++;
+                    renderTable();
+                }
+            });
+            
+            // 初始化
+            totalCountSpan.textContent = '0';
+        });
+    </script>
+</body>
+</html>
